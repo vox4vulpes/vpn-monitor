@@ -26,8 +26,19 @@
 
 Порог conntrack (80%), память (100 MB), диск (500 MB), handshake wg1 (600 s) — в `monitor.py` (`check_health`).
 
-## Зависимости
-- `/healthz` на Jade отдаёт `wgpage_app.py` (systemd `wgpage.service`), секрет — `/opt/wgpage/health_secret`.
+## Healthchecks (dead-man для домашних задач)
+Внешний монитор (Actions) проверяет сервис. Чтобы ловить «умер сам 211», домашние задачи пингуют Healthchecks.io:
+- создать два чека (период 1h, grace 30m) и алерт в Q_1 Log:
+  - `vpn-check` → сохранить ping URL в `/opt/subcheck/healthcheck_url` на 211
+  - `devwatch` → сохранить ping URL в `/opt/devwatch/healthcheck_url` на 211
+- если URL-файла нет — пинг no-op (ничего не ломается)
+- если пинг не пришёл вовремя → Healthchecks шлёт алерт (211 завис/выключен)
+
+## /healthz на Jade
+- `wgpage_app.py`, systemd `wgpage.service`, секрет — `/opt/wgpage/health_secret`
+- отдаёт JSON: uptime, load, mem, disk, conntrack count/max, порты (tcp 443/8443, udp 51820/51821), handshake wg1, текущий hop
+- URL: `https://qq.qqwrd.com/<secret>/healthz` (секрет в GitHub Secrets как `HEALTH_URL`)
+
 
 ## Ручной запуск
 ```
