@@ -36,11 +36,18 @@ def rec(name, ok, detail):
 
 
 def check_http(name, url):
-    try:
-        r = requests.get(url, timeout=20)
-        rec(name, r.status_code < 500, f"HTTP {r.status_code}, {len(r.content)}b")
-    except Exception as e:
-        rec(name, False, f"{type(e).__name__}: {e}")
+    for attempt in range(2):
+        try:
+            r = requests.get(url, timeout=20)
+            ok = r.status_code < 500
+            if ok or attempt == 1:
+                rec(name, ok, f"HTTP {r.status_code}, {len(r.content)}b")
+                return
+        except Exception as e:
+            if attempt == 1:
+                rec(name, False, f"{type(e).__name__}: {e}")
+                return
+        time.sleep(3)
 
 
 def check_sub():
@@ -148,9 +155,17 @@ def check_e2e():
                     break
                 except Exception:
                     time.sleep(1)
-            r = requests.get("https://ipinfo.io/ip", timeout=25,
-                             proxies={"https": "socks5h://127.0.0.1:10808"})
-            ip = r.text.strip()
+            ip = ""
+            for _attempt in range(3):
+                try:
+                    r = requests.get("https://ipinfo.io/ip", timeout=25,
+                                     proxies={"https": "socks5h://127.0.0.1:10808"})
+                    ip = r.text.strip()
+                    if ip == EXIT_IP:
+                        break
+                except Exception:
+                    pass
+                time.sleep(3)
             rec("e2e_trojan", ip == EXIT_IP, f"exit={ip} expected={EXIT_IP}")
         finally:
             proc.terminate()
