@@ -1,0 +1,26 @@
+name: keepalive
+
+# Prevents GitHub from disabling scheduled workflows after 60 days of repo
+# inactivity (public repos). Just commits a timestamp once a month.
+
+on:
+  schedule:
+    - cron: "0 3 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Touch
+        run: |
+          git config user.name "monitor-bot"
+          git config user.email "monitor-bot@users.noreply.github.com"
+          date -u > LAST_KEEPALIVE
+          git add LAST_KEEPALIVE
+          git commit -m "keepalive $(date -u +%F)" || echo "no changes"
+          git push
