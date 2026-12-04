@@ -1,0 +1,26 @@
+name: relay
+
+# Notification relay: 211 (or anything with a repo token) POSTs a
+# repository_dispatch of type "notify" with client_payload.text,
+# and this workflow delivers it to Telegram from GitHub's clean network.
+# Used as a fallback channel when the Q1 tunnel / other paths are down.
+
+on:
+  repository_dispatch:
+    types: [notify]
+
+permissions: {}
+
+jobs:
+  relay:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send to Telegram
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT }}
+          TEXT: ${{ github.event.client_payload.text }}
+        run: |
+          curl -sS -m 20 -X POST "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TG_CHAT}" \
+            --data-urlencode "text=${TEXT}"
