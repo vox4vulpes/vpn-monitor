@@ -234,6 +234,12 @@ def report():
             gh("POST", f"/issues/{inc['number']}/comments",
                json={"body": "✅ Восстановлено.\n\n```\n" + body + "\n```"})
             gh("PATCH", f"/issues/{inc['number']}", json={"state": "closed"})
+    hc = os.environ.get("HC_MONITOR_URL", "")
+    if hc:
+        try:
+            requests.get(hc, timeout=10)
+        except Exception:
+            pass
     return 1 if fails else 0
 
 

@@ -35,5 +35,6 @@ jobs:
           Q1_SUB_URL: ${{ secrets.Q1_SUB_URL }}
           HEALTH_URL: ${{ secrets.HEALTH_URL }}
           TROJAN_URL: ${{ secrets.TROJAN_URL }}
+          HC_MONITOR_URL: ${{ secrets.HC_MONITOR_URL }}
           EXIT_IP: "45.15.178.27"
         run: python monitor.py
