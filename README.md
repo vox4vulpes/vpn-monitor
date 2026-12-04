@@ -34,6 +34,13 @@
 - если URL-файла нет — пинг no-op (ничего не ломается)
 - если пинг не пришёл вовремя → Healthchecks шлёт алерт (211 завис/выключен)
 
+## 211 — основной монитор + многоканальная доставка
+- `check.py` (час) и `devwatch` (час) на 192.168.0.211 шлют отчёты через `/opt/subcheck/notify.py`.
+- Порядок каналов: **Q1-туннель → GitHub-релей (`relay.yml`) → stulbia egress → direct**.
+- Если VPN/Q1 лёг, алерт уходит через GitHub (или другой живой канал) — не теряется.
+- Токен для `repository_dispatch`: `/opt/subcheck/gh_token` (600).
+- GitHub `monitor.yml` остаётся как бонусная внешняя проверка (best-effort), не как планировщик.
+
 ## /healthz на Jade
 - `wgpage_app.py`, systemd `wgpage.service`, секрет — `/opt/wgpage/health_secret`
 - отдаёт JSON: uptime, load, mem, disk, conntrack count/max, порты (tcp 443/8443, udp 51820/51821), handshake wg1, текущий hop
